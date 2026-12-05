@@ -504,7 +504,10 @@ function ChatPage() {
         <ConversationScrollButton aria-label="Scroll to latest message" className="bottom-36" />
       </Conversation>
       <div className="absolute inset-x-0 bottom-0 z-10 mx-auto w-full max-w-3xl px-3 pb-[max(0.5rem,env(safe-area-inset-bottom))] md:px-6">
-        <PromptInput className="chat-composer" onSubmit={() => send()}>
+        <PromptInput
+          className={cn("chat-composer", !input && "chat-composer-empty")}
+          onSubmit={() => send()}
+        >
           <PromptInputTextarea
             ref={taRef}
             rows={1}

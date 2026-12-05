@@ -8,6 +8,7 @@ import { Button } from "@/components/ui/button";
 import { filterLibrary } from "@/lib/library";
 import { useStore } from "@/lib/store";
 import { cn } from "@/lib/utils";
+import { AnimatedPanel } from "@/components/app/AnimatedPanel";
 
 export const Route = createFileRoute("/chats")({
   head: () => ({
@@ -70,49 +71,53 @@ function Chats() {
           {query ? "No matches." : "No conversations yet."}
         </p>
       )}
-      <div className={view === "gallery" ? "grid grid-cols-2 gap-3 sm:grid-cols-3" : "space-y-1"}>
-        {list.map((character) => (
-          <LongPressActions
-            key={character.id}
-            c={character}
-            className={cn(
-              "relative min-w-0",
-              view === "gallery"
-                ? "overflow-hidden rounded-2xl bg-card"
-                : "flex items-center gap-2 py-2",
-            )}
-          >
-            <Link
-              to="/chat/$id"
-              params={{ id: character.id }}
-              className={
-                view === "gallery" ? "block p-2.5" : "flex min-w-0 flex-1 items-center gap-4"
-              }
+      <AnimatedPanel panelKey={view}>
+        <div className={view === "gallery" ? "grid grid-cols-2 gap-3 sm:grid-cols-3" : "space-y-1"}>
+          {list.map((character) => (
+            <LongPressActions
+              key={character.id}
+              c={character}
+              className={cn(
+                "relative min-w-0",
+                view === "gallery"
+                  ? "overflow-hidden rounded-2xl bg-card"
+                  : "flex items-center gap-2 py-2",
+              )}
             >
-              <Avatar
-                src={character.avatar}
-                name={character.name}
+              <Link
+                to="/chat/$id"
+                params={{ id: character.id }}
                 className={
-                  view === "gallery"
-                    ? "aspect-square h-auto w-full rounded-xl text-3xl"
-                    : "size-14 shrink-0 rounded-2xl text-base"
+                  view === "gallery" ? "block p-2.5" : "flex min-w-0 flex-1 items-center gap-4"
                 }
-              />
-              <div className={cn("min-w-0", view === "gallery" && "mt-1.5")}>
-                <p className="truncate text-base font-medium">{character.name}</p>
-                {view === "chats" && (
-                  <p className="mt-0.5 truncate text-sm text-muted-foreground">
-                    {chats[character.id]?.messages.at(-1)?.content ?? character.tagline}
-                  </p>
-                )}
-                {view === "gallery" && (
-                  <p className="line-clamp-2 text-xs text-muted-foreground">{character.tagline}</p>
-                )}
-              </div>
-            </Link>
-          </LongPressActions>
-        ))}
-      </div>
+              >
+                <Avatar
+                  src={character.avatar}
+                  name={character.name}
+                  className={
+                    view === "gallery"
+                      ? "aspect-square h-auto w-full rounded-xl text-3xl"
+                      : "size-14 shrink-0 rounded-2xl text-base"
+                  }
+                />
+                <div className={cn("min-w-0", view === "gallery" && "mt-1.5")}>
+                  <p className="truncate text-base font-medium">{character.name}</p>
+                  {view === "chats" && (
+                    <p className="mt-0.5 truncate text-sm text-muted-foreground">
+                      {chats[character.id]?.messages.at(-1)?.content ?? character.tagline}
+                    </p>
+                  )}
+                  {view === "gallery" && (
+                    <p className="line-clamp-2 text-xs text-muted-foreground">
+                      {character.tagline}
+                    </p>
+                  )}
+                </div>
+              </Link>
+            </LongPressActions>
+          ))}
+        </div>
+      </AnimatedPanel>
     </div>
   );
 }

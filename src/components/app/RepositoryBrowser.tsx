@@ -18,8 +18,19 @@ import { Avatar } from "./Avatar";
 import { confirmAction } from "./ConfirmAction";
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogDescription, DialogTitle } from "@/components/ui/dialog";
+import { RemoteCardActions } from "./RemoteCardActions";
+import { AnimatedPanel } from "./AnimatedPanel";
+import { recommendationScore } from "@/lib/recommendations";
 
-export function RepositoryBrowser({ query }: { query: string }) {
+export function RepositoryBrowser({
+  query,
+  refresh = 0,
+  weights = new Map<string, number>(),
+}: {
+  query: string;
+  refresh?: number;
+  weights?: Map<string, number>;
+}) {
   const repositories = useStore((s) => s.repositories);
   const navigate = useNavigate();
   const browse = useServerFn(browseRepository);
@@ -34,6 +45,7 @@ export function RepositoryBrowser({ query }: { query: string }) {
   const [url, setUrl] = useState("");
   const [reload, setReload] = useState(0);
   const request = useRef(0);
+  const recommendationTopic = query ? "" : ([...weights].sort((a, b) => b[1] - a[1])[0]?.[0] ?? "");
 
   useEffect(() => {
     const current = ++request.current;
@@ -70,7 +82,19 @@ export function RepositoryBrowser({ query }: { query: string }) {
             if (repo.id === "chub") return searchChub(query);
             if (repo.id === "risu" || repo.id === "character-tavern" || repo.id === "wyvern") {
               const result = await browse({ data: { source: repo.id, query, page: 1 } });
-              return result.cards;
+              if (!recommendationTopic) return result.cards;
+              try {
+                const personalized = await browse({
+                  data: { source: repo.id, query: recommendationTopic, page: 1 },
+                });
+                return [
+                  ...new Map(
+                    [...personalized.cards, ...result.cards].map((card) => [card.id, card]),
+                  ).values(),
+                ];
+              } catch {
+                return result.cards;
+              }
             }
             return [];
           }),
@@ -94,15 +118,22 @@ export function RepositoryBrowser({ query }: { query: string }) {
       query ? 350 : 0,
     );
     return () => window.clearTimeout(timer);
-  }, [browse, query, reload, repositories, source]);
+  }, [browse, query, reload, refresh, recommendationTopic, repositories, source]);
 
-  async function openCard(card: RemoteCard) {
+  async function openCard(card: RemoteCard, chat = true, favorite = false) {
     const key = `${card.repositoryId}:${card.id}`;
     const existing = getState().characters.find(
       (item) => item.repository === card.repositoryId && item.remoteId === card.id,
     );
     if (existing) {
-      await navigate({ to: "/chat/$id", params: { id: existing.id } });
+      if (favorite)
+        setState((state) => ({
+          ...state,
+          characters: state.characters.map((item) =>
+            item.id === existing.id ? { ...item, liked: true } : item,
+          ),
+        }));
+      if (chat) await navigate({ to: "/chat/$id", params: { id: existing.id } });
       return;
     }
     setOpening(key);
@@ -120,9 +151,14 @@ export function RepositoryBrowser({ query }: { query: string }) {
                 },
               });
       const sourceAvatar = data.avatar || card.avatar;
-      const avatar = sourceAvatar.startsWith("data:")
-        ? await resizeImage(await (await fetch(sourceAvatar)).blob(), 512)
-        : sourceAvatar;
+      let avatar = sourceAvatar;
+      if (sourceAvatar.startsWith("data:")) {
+        try {
+          avatar = await resizeImage(await (await fetch(sourceAvatar)).blob(), 512);
+        } catch {
+          avatar = card.avatar;
+        }
+      }
       const character: Character = {
         id: uid(),
         name: data.name || card.name,
@@ -137,10 +173,11 @@ export function RepositoryBrowser({ query }: { query: string }) {
         imported: true,
         repository: card.repositoryId,
         remoteId: card.id,
+        liked: favorite,
       };
       setState((state) => ({ ...state, characters: [character, ...state.characters] }));
       toast.success(`${character.name} downloaded`);
-      await navigate({ to: "/chat/$id", params: { id: character.id } });
+      if (chat) await navigate({ to: "/chat/$id", params: { id: character.id } });
     } catch (error) {
       toast.error(error instanceof Error ? error.message : "This card could not be downloaded.");
     } finally {
@@ -212,58 +249,73 @@ export function RepositoryBrowser({ query }: { query: string }) {
         </Button>
       </div>
 
-      <div
-        className="discovery-grid grid grid-cols-2 gap-x-4 gap-y-5 lg:grid-cols-3 xl:grid-cols-4"
-        aria-busy={loading}
-      >
-        {cards.map((card, index) => {
-          const key = `${card.repositoryId}:${card.id}`;
-          return (
-            <article
-              key={key}
-              className="min-w-0 animate-fade-up"
-              style={{ animationDelay: `${Math.min(index, 8) * 35}ms` }}
-            >
-              <button
-                type="button"
-                className="press block w-full min-w-0 text-left"
-                aria-label={`Download ${card.name}`}
-                disabled={Boolean(opening)}
-                onClick={() => void openCard(card)}
-              >
-                <div className="relative">
-                  <Avatar
-                    src={card.avatar}
+      <AnimatedPanel panelKey={source}>
+        <div
+          className="discovery-grid grid grid-cols-2 gap-x-4 gap-y-5 lg:grid-cols-3 xl:grid-cols-4"
+          aria-busy={loading}
+        >
+          {[...cards]
+            .sort((a, b) => recommendationScore(b, weights) - recommendationScore(a, weights))
+            .map((card, index) => {
+              const key = `${card.repositoryId}:${card.id}`;
+              return (
+                <article
+                  key={key}
+                  className="min-w-0 animate-fade-up"
+                  style={{ animationDelay: `${Math.min(index, 8) * 35}ms` }}
+                >
+                  <RemoteCardActions
                     name={card.name}
-                    className="aspect-square h-auto w-full rounded-2xl text-4xl"
-                  />
-                  <span className="absolute top-2 right-2 flex size-9 items-center justify-center rounded-full bg-background/70 backdrop-blur-md">
-                    {opening === key ? (
-                      <RefreshCw className="size-4 animate-spin" />
-                    ) : (
-                      <Download className="size-4" />
-                    )}
-                  </span>
-                </div>
-                <h2 className="mt-1.5 truncate text-[0.9375rem] font-semibold">{card.name}</h2>
-                <p className="line-clamp-2 text-sm leading-5 text-muted-foreground">
-                  {card.tagline ||
-                    BUILT_IN_REPOSITORIES.find((repo) => repo.id === card.repositoryId)?.name ||
-                    repositories.find((repo) => repo.id === card.repositoryId)?.name}
-                </p>
-              </button>
-            </article>
-          );
-        })}
-        {loading &&
-          Array.from({ length: 6 }, (_, index) => (
-            <div
-              key={index}
-              className="aspect-square animate-pulse rounded-2xl bg-secondary"
-              aria-hidden="true"
-            />
-          ))}
-      </div>
+                    onChat={() => openCard(card)}
+                    onDownload={() => openCard(card, false)}
+                    onFavorite={() => openCard(card, false, true)}
+                  >
+                    <Button
+                      type="button"
+                      variant="ghost"
+                      className="press block h-auto w-full min-w-0 rounded-none p-0 text-left hover:bg-transparent"
+                      aria-label={`Download ${card.name}`}
+                      disabled={Boolean(opening)}
+                      onClick={() => void openCard(card)}
+                    >
+                      <div className="relative">
+                        <Avatar
+                          src={card.avatar}
+                          name={card.name}
+                          className="aspect-square h-auto w-full rounded-2xl text-4xl"
+                        />
+                        <span className="absolute top-2 right-2 flex size-9 items-center justify-center rounded-full bg-background/70 backdrop-blur-md">
+                          {opening === key ? (
+                            <RefreshCw className="size-4 animate-spin" />
+                          ) : (
+                            <Download className="size-4" />
+                          )}
+                        </span>
+                      </div>
+                      <h2 className="mt-1.5 truncate text-[0.9375rem] font-semibold">
+                        {card.name}
+                      </h2>
+                      <p className="line-clamp-2 text-sm leading-5 text-muted-foreground">
+                        {card.tagline ||
+                          BUILT_IN_REPOSITORIES.find((repo) => repo.id === card.repositoryId)
+                            ?.name ||
+                          repositories.find((repo) => repo.id === card.repositoryId)?.name}
+                      </p>
+                    </Button>
+                  </RemoteCardActions>
+                </article>
+              );
+            })}
+          {loading &&
+            Array.from({ length: 6 }, (_, index) => (
+              <div
+                key={index}
+                className="aspect-square animate-pulse rounded-2xl bg-secondary"
+                aria-hidden="true"
+              />
+            ))}
+        </div>
+      </AnimatedPanel>
       {!loading && !cards.length && !errors.length && (
         <p className="py-8 text-center text-sm text-muted-foreground">No cards found.</p>
       )}

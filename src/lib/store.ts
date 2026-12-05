@@ -205,6 +205,16 @@ export function emptyChat(): Chat {
   return { messages: [], memory: "", wallpaper: "", updatedAt: Date.now() };
 }
 
+export function removeCharacter(s: State, id: string): State {
+  const { [id]: removed, ...chats } = s.chats;
+  return {
+    ...s,
+    chats,
+    characters: s.characters.filter((character) => character.id !== id),
+    archived: s.archived.filter((chat) => chat.characterId !== id),
+  };
+}
+
 export function resizeImage(file: Blob, size = 320): Promise<string> {
   return new Promise((resolve, reject) => {
     const url = URL.createObjectURL(file);

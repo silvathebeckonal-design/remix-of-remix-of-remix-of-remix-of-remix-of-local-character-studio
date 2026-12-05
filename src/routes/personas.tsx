@@ -6,12 +6,7 @@ import { confirmAction } from "@/components/app/ConfirmAction";
 import { PersonaEditor } from "@/components/app/PersonaEditor";
 import { PersonaPicker } from "@/components/app/PersonaPicker";
 import { Button } from "@/components/ui/button";
-import {
-  Dialog,
-  DialogContent,
-  DialogDescription,
-  DialogTitle,
-} from "@/components/ui/dialog";
+import { Dialog, DialogContent, DialogDescription, DialogTitle } from "@/components/ui/dialog";
 import { setState, uid, useStore, type Persona } from "@/lib/store";
 
 export const Route = createFileRoute("/personas")({
@@ -29,13 +24,22 @@ export const Route = createFileRoute("/personas")({
 });
 
 function Personas() {
+  return (
+    <div className="reference-page mx-auto max-w-xl px-4 pt-6 md:pt-8">
+      <h1 className="mb-5 text-2xl font-semibold">Personas</h1>
+      <PersonasContent />
+    </div>
+  );
+}
+
+export function PersonasContent() {
   const personas = useStore((state) => state.personas);
   const [draft, setDraft] = useState<Persona | null>(null);
 
   return (
-    <div className="reference-page mx-auto max-w-xl px-4 pt-6 md:pt-8">
+    <div className="min-w-0">
       <div className="reference-header mb-5 flex items-center justify-between gap-3">
-        <h1 className="text-2xl font-semibold">Personas</h1>
+        <h2 className="text-lg font-semibold">Personas</h2>
         <Button
           variant="secondary"
           size="icon"
@@ -98,9 +102,7 @@ function Personas() {
         <DialogContent className="max-w-md">
           <DialogTitle>Persona</DialogTitle>
           <DialogDescription className="sr-only">Persona editor</DialogDescription>
-          {draft && (
-            <PersonaEditor key={draft.id} initial={draft} onSaved={() => setDraft(null)} />
-          )}
+          {draft && <PersonaEditor key={draft.id} initial={draft} onSaved={() => setDraft(null)} />}
         </DialogContent>
       </Dialog>
     </div>

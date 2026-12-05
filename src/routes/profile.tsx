@@ -1,17 +1,16 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
-import { ChevronRight, Coins, Settings } from "lucide-react";
+import { ChevronRight, Settings, Trash2 } from "lucide-react";
 import { useState } from "react";
+import { AnimatedPanel } from "@/components/app/AnimatedPanel";
+import { CharacterTile } from "@/components/app/CharacterRow";
+import { confirmAction } from "@/components/app/ConfirmAction";
+import { PersonasContent } from "@/routes/personas";
 import { Avatar } from "@/components/app/Avatar";
 import { PageTools } from "@/components/app/PageTools";
 import { ProfileForm } from "@/components/app/ProfileForm";
 import { Button } from "@/components/ui/button";
-import {
-  Dialog,
-  DialogContent,
-  DialogDescription,
-  DialogTitle,
-} from "@/components/ui/dialog";
-import { useStore } from "@/lib/store";
+import { Dialog, DialogContent, DialogDescription, DialogTitle } from "@/components/ui/dialog";
+import { removeCharacter, setState, useStore } from "@/lib/store";
 
 export const Route = createFileRoute("/profile")({
   head: () => ({
@@ -30,7 +29,11 @@ export const Route = createFileRoute("/profile")({
 export function ProfilePage() {
   const profile = useStore((state) => state.profile);
   const [editing, setEditing] = useState(false);
-  const [credits, setCredits] = useState(false);
+  const characters = useStore((state) => state.characters);
+  const [tab, setTab] = useState<"personas" | "favorites" | "downloaded">("personas");
+  const library = characters.filter((character) =>
+    tab === "favorites" ? character.liked : character.imported,
+  );
 
   return (
     <div className="reference-page mx-auto max-w-2xl px-4 pt-6 md:pt-8">
@@ -39,7 +42,7 @@ export function ProfilePage() {
         <PageTools />
       </div>
 
-      <section className="animate-fade-up rounded-[24px] border border-border bg-card/50 p-5">
+      <section className="rounded-[24px] border border-border bg-card/50 p-5">
         <div className="flex items-center gap-4">
           <Avatar
             src={profile?.avatar ?? ""}
@@ -63,15 +66,6 @@ export function ProfilePage() {
       </section>
 
       <div className="mt-4 divide-y divide-border rounded-[24px] border border-border bg-card/50 px-4">
-        <Button
-          variant="ghost"
-          className="h-14 w-full justify-start px-1"
-          onClick={() => setCredits(true)}
-        >
-          <Coins className="size-5" />
-          Credits
-          <ChevronRight className="ml-auto text-muted-foreground" />
-        </Button>
         <Button asChild variant="ghost" className="h-14 w-full justify-start px-1">
           <Link to="/settings">
             <Settings className="size-5" />
@@ -89,15 +83,63 @@ export function ProfilePage() {
         </DialogContent>
       </Dialog>
 
-      <Dialog open={credits} onOpenChange={setCredits}>
-        <DialogContent className="max-w-md">
-          <DialogTitle>Credits</DialogTitle>
-          <DialogDescription>No credits required.</DialogDescription>
-          <p className="text-sm text-muted-foreground">
-            Any model charges are handled by your provider.
-          </p>
-        </DialogContent>
-      </Dialog>
+      <div
+        role="tablist"
+        aria-label="Profile library"
+        className="profile-tabs my-5 grid grid-cols-3 gap-1 rounded-full bg-muted p-1"
+      >
+        {(["personas", "favorites", "downloaded"] as const).map((item) => (
+          <Button
+            key={item}
+            role="tab"
+            aria-selected={tab === item}
+            variant={tab === item ? "secondary" : "ghost"}
+            className="min-w-0 px-1 text-xs capitalize"
+            onClick={() => setTab(item)}
+          >
+            {item}
+          </Button>
+        ))}
+      </div>
+      <AnimatedPanel panelKey={tab}>
+        <div role="tabpanel" aria-label={tab}>
+          {tab === "personas" ? (
+            <PersonasContent />
+          ) : (
+            <>
+              <div className="discovery-grid grid grid-cols-2 gap-4">
+                {library.map((character) => (
+                  <CharacterTile
+                    key={character.id}
+                    c={character}
+                    action={
+                      tab === "downloaded" ? (
+                        <Button
+                          variant="ghost"
+                          size="icon"
+                          aria-label={`Delete downloaded ${character.name}`}
+                          onClick={async () => {
+                            if (!(await confirmAction(`Delete ${character.name} and its chats?`)))
+                              return;
+                            setState((state) => removeCharacter(state, character.id));
+                          }}
+                        >
+                          <Trash2 className="text-destructive" />
+                        </Button>
+                      ) : undefined
+                    }
+                  />
+                ))}
+              </div>
+              {!library.length && (
+                <p className="py-8 text-center text-sm text-muted-foreground">
+                  {tab === "favorites" ? "No favorites yet." : "No downloaded characters."}
+                </p>
+              )}
+            </>
+          )}
+        </div>
+      </AnimatedPanel>
     </div>
   );
 }
