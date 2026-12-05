@@ -48,6 +48,7 @@ use the editor.
 - Buffer provider output before configurable client-side reply presentation; keep transport/model selection and saved-message content unchanged.
 - Sheet handles own downward drag dismissal; transcript gestures regenerate only the latest assistant reply and reject vertical scrolling.
 - Card catalogs use fixed-source server adapters for Risu Realm, Character Tavern and Wyvern; Chub and custom JSON feeds stay browser-direct so blocked or cross-origin sources fail honestly without an arbitrary URL proxy.
+- Risu JSON download failures with status 400 fall back to its fixed CharX endpoint; stream only bounded card.json content and ignore bundled scripts/media because newer public cards are archives.
 - Rank recommendations on-device from interests and user-message counts by character tags; catalog requests may contain topics, never transcripts or provider keys.
 - Animate changing panels by measured height rather than scale transforms so text and controls never stretch during expansion.
 - Keep character deletion in the shared storage helper; confirm before removing the card and its associated conversations.

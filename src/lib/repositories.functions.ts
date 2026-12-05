@@ -36,13 +36,13 @@ async function responseText(response: Response, limit = 2_000_000): Promise<stri
   return result + decoder.decode();
 }
 
-async function fetchFixed(url: string, accept: string): Promise<Response> {
+async function fetchFixed(url: string, accept: string, allowedStatus?: number): Promise<Response> {
   const response = await fetch(url, {
     headers: { Accept: accept, "User-Agent": "msg.ai/1.0" },
     redirect: "manual",
     signal: AbortSignal.timeout(20_000),
   });
-  if (!response.ok) {
+  if (!response.ok && response.status !== allowedStatus) {
     console.error(`Card catalog request failed [${response.status}] for ${new URL(url).hostname}`);
     throw new Error(`The catalog returned ${response.status}.`);
   }
@@ -148,9 +148,24 @@ export const downloadRepositoryCard = createServerFn({ method: "POST" })
   .handler(async ({ data }): Promise<DownloadedCard> => {
     if (data.source === "risu") {
       const id = safeId(data.id, /^[\da-f-]{36}$/i);
-      const json = await fetchJson(
+      const response = await fetchFixed(
         `https://realm.risuai.net/api/v1/download/json-v3/${id}?non_commercial=true`,
+        "application/json",
+        400,
       );
+      // Risu's JSON endpoint returns 400 for CharX cards, even when the card is public.
+      let json: unknown;
+      if (response.status === 400) {
+        await response.body?.cancel();
+        const archive = await fetchFixed(
+          `https://realm.risuai.net/api/v1/download/charx-v3/${id}?non_commercial=true`,
+          "application/octet-stream",
+        );
+        const { readRisuArchive } = await import("./risu-archive.server");
+        json = await readRisuArchive(archive);
+      } else {
+        json = JSON.parse(await responseText(response, 8_000_000));
+      }
       const card = mapCard(json);
       if (!card.name) throw new Error("Risu Realm did not return a readable character card.");
       const avatar = data.avatar ? await fetchImage(data.avatar, "sv.risuai.xyz") : "";

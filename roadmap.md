@@ -55,6 +55,6 @@
 - [x] Match model-toggle rounding, restore (msg.ai) heading, remove Credits and profile bounce.
 - [x] Organize settings tabs and profile Personas / Favorites / Downloaded with deletion.
 - [x] Add remote-card long-press/download/favorite actions, guard optional avatar failures, fix compact-screen clipping and bottom-sheet fades; verify live Risu, Tavern and Wyvern downloads.
-- [ ] Reproduce the reported failed card download (blocked: awaiting source/card from the user; Chub currently returns upstream 403).
+- [ ] Fix and verify Risu Realm CharX downloads after reproducing the JSON endpoint's upstream 400 response.
 - [x] Add expanding tab animations, pull-to-refresh and interest/chat-biased recommendations.
 - [x] Make the empty composer single-row with smooth expansion; verify populated mobile/desktop flows and 54 passing tests.
