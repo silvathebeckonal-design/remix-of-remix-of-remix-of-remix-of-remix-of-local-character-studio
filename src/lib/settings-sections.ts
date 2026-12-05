@@ -1,0 +1,15 @@
+export const SETTINGS_SECTIONS: Record<string, { title: string; description: string }> = {
+  models: { title: 'Model settings', description: 'Choose global model connections and generation defaults.' },
+  privacy: { title: 'Legal & privacy', description: 'Manage local data, backups and privacy.' },
+  advanced: { title: 'Advanced', description: 'Manage connection metadata and generation defaults.' },
+  archived: { title: 'Archived chats', description: 'Restore or remove past conversations.' },
+  interests: { title: 'My interests', description: 'Choose character categories for your home screen.' },
+  notifications: { title: 'Notifications', description: 'Manage reply notifications on this device.' },
+  muted: { title: 'Muted words', description: 'Hide chosen words in conversations on this device.' },
+  theme: { title: 'App theme', description: 'Choose your app appearance and glass surfaces.' },
+  customization: { title: 'Chat customization', description: 'Choose conversation appearance.' },
+  accessibility: { title: 'Accessibility', description: 'Manage text size and motion.' },
+  language: { title: 'Language', description: 'Choose the app language.' },
+  safety: { title: 'Safety center', description: 'Control local content and understand model privacy.' },
+  about: { title: 'About msg.ai', description: 'Local character conversations with your own models.' },
+};
