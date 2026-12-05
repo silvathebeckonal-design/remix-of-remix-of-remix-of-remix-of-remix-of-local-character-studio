@@ -18,6 +18,7 @@ export type AppPreferences = {
   largeText: boolean;
   chatLayout: "bubbles" | "plain";
   fontSize: number;
+  uiScale: number;
   replyDelay: number;
   typingSpeed: number;
   mutedWords: string[];
@@ -34,11 +35,21 @@ export const DEFAULT_PREFERENCES: AppPreferences = {
   largeText: false,
   chatLayout: "bubbles",
   fontSize: 100,
+  uiScale: 100,
   replyDelay: 0,
   typingSpeed: 12,
   mutedWords: [],
   interests: [],
 };
+export function appearanceScales(
+  preferences: Pick<AppPreferences, "fontSize" | "largeText" | "uiScale">,
+) {
+  return {
+    font: String(((preferences.fontSize ?? 100) / 100) * (preferences.largeText ? 1.1 : 1)),
+    ui: String((preferences.uiScale ?? 100) / 100),
+  };
+}
+
 export function maskMutedWords(text: string, words: string[]) {
   return words.reduce((result, word) => {
     const clean = word.trim();

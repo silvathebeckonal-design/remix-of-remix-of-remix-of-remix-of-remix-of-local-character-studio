@@ -86,6 +86,7 @@ const backupSchema = z.object({
     reducedMotion: z.boolean(),
     largeText: z.boolean(),
     fontSize: z.number().min(80).max(140).default(100),
+    uiScale: z.number().min(80).max(140).default(100),
     replyDelay: z.number().min(0).max(5000).default(DEFAULT_PREFERENCES.replyDelay),
     typingSpeed: z.number().min(0).max(60).default(DEFAULT_PREFERENCES.typingSpeed),
     chatLayout: z.enum(["plain", "bubbles"]),

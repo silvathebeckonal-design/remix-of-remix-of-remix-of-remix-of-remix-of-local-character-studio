@@ -122,11 +122,14 @@
 @layer base {
   * {
     border-color: var(--color-border);
-    scrollbar-width: none;
+    scrollbar-width: none !important;
+    -ms-overflow-style: none;
   }
 
   *::-webkit-scrollbar {
-    display: none;
+    display: none !important;
+    width: 0 !important;
+    height: 0 !important;
   }
 
   body {
@@ -333,7 +336,7 @@
   place-items: center;
   width: 22px;
   height: 22px;
-  border: 1.6px solid currentColor;
+  border: 2px solid currentColor;
   border-radius: 5px;
   font-size: 17px;
   line-height: 1;
@@ -375,7 +378,7 @@
 }
 .chat-option-grid button,
 .chat-option-grid label {
-  height: 116px;
+  height: calc(116px * var(--app-ui-scale, 1));
   align-items: flex-start;
   justify-content: space-between;
   padding: 12px;
@@ -458,7 +461,7 @@
   }
   .chat-option-grid button,
   .chat-option-grid label {
-    height: 132px;
+    height: calc(132px * var(--app-ui-scale, 1));
   }
 }
 
@@ -541,9 +544,16 @@
   transform: translateZ(0);
   contain: layout style;
 }
+.floating-nav > a {
+  height: calc(56px * var(--app-ui-scale, 1));
+}
 .floating-nav .nav-item {
-  height: 48px;
+  height: calc(48px * var(--app-ui-scale, 1));
   position: relative;
+}
+.floating-nav .lucide {
+  width: calc(24px * var(--app-ui-scale, 1));
+  height: calc(24px * var(--app-ui-scale, 1));
 }
 .nav-item-active {
   background: var(--secondary);
@@ -558,7 +568,7 @@
   border-radius: 8px;
 }
 .field {
-  min-height: 44px;
+  min-height: calc(44px * var(--app-ui-scale, 1));
   border-color: var(--border);
 }
 .field:focus-visible {
@@ -571,17 +581,17 @@ a:focus-visible {
 }
 .page-tools button,
 .page-tools a {
-  width: 40px;
-  height: 40px;
+  width: calc(40px * var(--app-ui-scale, 1));
+  height: calc(40px * var(--app-ui-scale, 1));
   border-radius: 50%;
   background: var(--muted);
 }
 .page-tools svg {
-  width: 20px;
-  height: 20px;
+  width: calc(20px * var(--app-ui-scale, 1));
+  height: calc(20px * var(--app-ui-scale, 1));
 }
 .filter-pill {
-  height: 36px;
+  height: calc(36px * var(--app-ui-scale, 1));
 }
 .discovery-grid article > a {
   transition: opacity 160ms ease;
@@ -685,13 +695,6 @@ a:focus-visible {
   max-height: calc(82dvh - 4rem);
 }
 .scroll-fade {
-  mask-image: linear-gradient(
-    to bottom,
-    transparent,
-    var(--foreground) 14px,
-    var(--foreground) calc(100% - 14px),
-    transparent
-  );
   padding-block: 8px;
 }
 .chat-scroll-fade {
@@ -722,8 +725,73 @@ body:has([data-confirm-sheet]) .sheet-window:not([data-confirm-sheet]) {
   border-radius: 1.25rem;
 }
 html {
-  font-size: var(--app-font-scale, 100%);
+  --app-font-scale: 1;
+  --app-ui-scale: 1;
+  font-size: 16px;
   -webkit-font-smoothing: antialiased;
+}
+body {
+  font-size: calc(14px * var(--app-font-scale));
+}
+.text-xs {
+  font-size: calc(12px * var(--app-font-scale));
+  line-height: calc(16px * var(--app-font-scale));
+}
+.text-sm {
+  font-size: calc(14px * var(--app-font-scale));
+  line-height: calc(20px * var(--app-font-scale));
+}
+.text-base {
+  font-size: calc(16px * var(--app-font-scale));
+  line-height: calc(24px * var(--app-font-scale));
+}
+.text-lg {
+  font-size: calc(18px * var(--app-font-scale));
+  line-height: calc(28px * var(--app-font-scale));
+}
+.text-xl {
+  font-size: calc(20px * var(--app-font-scale));
+  line-height: calc(28px * var(--app-font-scale));
+}
+.text-2xl {
+  font-size: calc(24px * var(--app-font-scale));
+  line-height: calc(32px * var(--app-font-scale));
+}
+.text-3xl {
+  font-size: calc(30px * var(--app-font-scale));
+  line-height: calc(36px * var(--app-font-scale));
+}
+.text-4xl {
+  font-size: calc(36px * var(--app-font-scale));
+  line-height: calc(40px * var(--app-font-scale));
+}
+[data-slot="button"].h-11 {
+  height: calc(44px * var(--app-ui-scale));
+}
+[data-slot="button"].h-12 {
+  height: calc(48px * var(--app-ui-scale));
+}
+[data-slot="button"].h-14 {
+  height: calc(56px * var(--app-ui-scale));
+}
+[data-slot="button"].h-16 {
+  height: calc(64px * var(--app-ui-scale));
+}
+.field.h-11 {
+  height: calc(44px * var(--app-ui-scale));
+}
+.profile-avatar {
+  width: calc(80px * var(--app-ui-scale));
+  height: calc(80px * var(--app-ui-scale));
+}
+.message-bubble,
+.chat-composer textarea {
+  font-size: calc(15px * var(--app-font-scale));
+}
+@media (min-width: 768px) {
+  .message-bubble {
+    font-size: calc(16px * var(--app-font-scale));
+  }
 }
 body {
   letter-spacing: 0;

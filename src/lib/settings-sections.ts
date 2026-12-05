@@ -8,7 +8,7 @@ export const SETTINGS_SECTIONS: Record<string, { title: string; description: str
   muted: { title: 'Muted words', description: 'Hide chosen words in conversations on this device.' },
   theme: { title: 'App theme', description: 'Choose your app appearance and glass surfaces.' },
   customization: { title: 'Chat customization', description: 'Choose conversation appearance.' },
-  accessibility: { title: 'Accessibility', description: 'Manage text size and motion.' },
+  accessibility: { title: 'Accessibility', description: 'Manage text size, UI size and motion.' },
   language: { title: 'Language', description: 'Choose the app language.' },
   safety: { title: 'Safety center', description: 'Control local content and understand model privacy.' },
   about: { title: 'About msg.ai', description: 'Local character conversations with your own models.' },

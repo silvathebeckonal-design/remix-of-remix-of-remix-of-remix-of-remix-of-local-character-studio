@@ -41,3 +41,11 @@
 - [x] Add persistent custom JSON repositories without JannyAI.
 - [x] Hide scrollbars, simplify headings and text, and redesign the profile editor as a bottom sheet.
 - [x] Verify Risu Realm, Character Tavern, Wyvern and custom downloads, menus, mobile layout, and 47 regression tests.
+
+# Navigation, creation sheets and settings refinement
+
+- [x] Remove profile Characters/Likes/Interactions content and the Liked chat filter; restore Credits.
+- [x] Replace the persona tab with a plus-triggered bottom sheet for Persona and Character editors.
+- [x] Add a persistent UI size slider independent of font size.
+- [x] Standardize thick icons, concise wording, hidden scrollbar hints, headings and settings sheets.
+- [x] Verify the creation flow, independent size controls, settings menus and mobile/desktop layouts; run regression tests (50 passed).

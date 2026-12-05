@@ -1,19 +1,18 @@
 import { Link, useRouterState } from "@tanstack/react-router";
-import { Home, MessageCircle, PlusCircle, Layers } from "lucide-react";
-import type { ReactNode } from "react";
+import { Home, MessageCircle, Plus } from "lucide-react";
+import { useState, type ReactNode } from "react";
+import { AppAppearance } from "@/components/app/AppAppearance";
+import { AutoFullscreen } from "@/components/app/AutoFullscreen";
+import { Avatar } from "@/components/app/Avatar";
+import { CreationMenu } from "@/components/app/CreationMenu";
+import { ProfileForm } from "@/components/app/ProfileForm";
 import { useHydrated, useStore } from "@/lib/store";
 import { cn } from "@/lib/utils";
-import { Avatar } from "./Avatar";
-import { ProfileForm } from "./ProfileForm";
-import { AppAppearance } from "./AppAppearance";
-import { AutoFullscreen } from "./AutoFullscreen";
 import { ProfilePage } from "@/routes/profile";
 
 const NAV = [
   { to: "/", label: "Home", icon: Home },
   { to: "/chats", label: "Chats", icon: MessageCircle },
-  { to: "/create", label: "Create", icon: PlusCircle },
-  { to: "/personas", label: "Personas", icon: Layers },
 ] as const;
 
 export function Logo({ className }: { className?: string }) {
@@ -21,9 +20,10 @@ export function Logo({ className }: { className?: string }) {
 }
 
 export function Shell({ children }: { children: ReactNode }) {
-  const path = useRouterState({ select: (s) => s.location.pathname });
-  const profile = useStore((s) => s.profile);
+  const path = useRouterState({ select: (state) => state.location.pathname });
+  const profile = useStore((state) => state.profile);
   const hydrated = useHydrated();
+  const [creating, setCreating] = useState(false);
   const inChat = path.startsWith("/chat/");
   const inSettings = path.startsWith("/settings");
   const isActive = (to: string) => (to === "/" ? path === "/" : path.startsWith(to));
@@ -37,22 +37,23 @@ export function Shell({ children }: { children: ReactNode }) {
           <Link to="/" className="mb-6 px-3 text-2xl">
             <Logo />
           </Link>
-          <Link
-            to="/create"
+          <button
+            type="button"
             className="press mb-4 flex items-center justify-center gap-2 rounded-full bg-primary py-2.5 font-semibold text-primary-foreground"
+            onClick={() => setCreating(true)}
           >
-            <PlusCircle className="size-4" /> Create
-          </Link>
-          {NAV.filter((n) => n.to !== "/create").map((n) => (
+            <Plus className="size-5" /> Create
+          </button>
+          {NAV.map((item) => (
             <Link
-              key={n.to}
-              to={n.to}
+              key={item.to}
+              to={item.to}
               className={cn(
                 "press flex items-center gap-3 rounded-full px-3 py-2.5 text-sm transition-colors hover:bg-sidebar-accent",
-                isActive(n.to) && "bg-sidebar-accent font-semibold",
+                isActive(item.to) && "bg-sidebar-accent font-semibold",
               )}
             >
-              <n.icon className="size-5" /> {n.label}
+              <item.icon className="size-5" /> {item.label}
             </Link>
           ))}
           <div className="mt-auto">
@@ -81,32 +82,40 @@ export function Shell({ children }: { children: ReactNode }) {
         {children}
       </main>
       {!inChat && (
-        <nav className="floating-nav glass-surface fixed inset-x-3 bottom-[max(0.75rem,env(safe-area-inset-bottom))] z-40 grid grid-cols-5 items-center rounded-full border border-border md:hidden">
-          {NAV.map((n) => (
+        <nav className="floating-nav glass-surface fixed inset-x-3 bottom-[max(0.75rem,env(safe-area-inset-bottom))] z-40 grid grid-cols-4 items-center rounded-full border border-border md:hidden">
+          {NAV.map((item) => (
             <Link
-              key={n.to}
-              to={n.to}
-              aria-label={n.label}
-              title={n.label}
-              aria-current={isActive(n.to) ? "page" : undefined}
+              key={item.to}
+              to={item.to}
+              aria-label={item.label}
+              title={item.label}
+              aria-current={isActive(item.to) ? "page" : undefined}
               className={cn(
-                "press nav-item flex h-14 items-center justify-center rounded-full",
-                isActive(n.to) && "nav-item-active",
+                "press nav-item flex items-center justify-center rounded-full",
+                isActive(item.to) && "nav-item-active",
               )}
             >
-              <n.icon
+              <item.icon
                 className={cn(
-                  "size-6 transition-all",
-                  isActive(n.to) ? "text-accent" : "text-muted-foreground",
+                  "size-6",
+                  isActive(item.to) ? "text-accent" : "text-muted-foreground",
                 )}
-                strokeWidth={isActive(n.to) ? 2.4 : 1.8}
               />
             </Link>
           ))}
+          <button
+            type="button"
+            aria-label="Create"
+            title="Create"
+            className="press nav-item flex items-center justify-center rounded-full text-muted-foreground"
+            onClick={() => setCreating(true)}
+          >
+            <Plus className="size-7" />
+          </button>
           <Link
             to="/profile"
             aria-label="Profile"
-            className="press flex h-14 items-center justify-center"
+            className="press flex items-center justify-center"
           >
             <Avatar
               src={profile?.avatar ?? ""}
@@ -119,8 +128,9 @@ export function Shell({ children }: { children: ReactNode }) {
           </Link>
         </nav>
       )}
+      <CreationMenu open={creating} onOpenChange={setCreating} />
       {hydrated && !profile && (
-        <div className="fixed inset-0 z-50 bg-background/40 animate-fade-in">
+        <div className="fixed inset-0 z-50 animate-fade-in bg-background/40">
           <div className="sheet-window glass-window sheet-scroll scroll-fade fixed inset-x-3 bottom-[max(0.75rem,env(safe-area-inset-bottom))] mx-auto max-w-md overflow-y-auto rounded-[28px] border border-border p-5 pt-8 animate-sheet-up">
             <span className="sheet-handle" aria-hidden="true" />
             <div className="mb-5 text-3xl">

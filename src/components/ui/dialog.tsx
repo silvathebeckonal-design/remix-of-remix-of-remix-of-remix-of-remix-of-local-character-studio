@@ -90,9 +90,14 @@ const DialogContent = React.forwardRef<
           else if (ref) ref.current = node;
         }}
         className={cn(
-          "sheet-window glass-window fixed inset-x-0 bottom-[max(0.75rem,env(safe-area-inset-bottom))] z-50 mx-auto grid w-[calc(100%-1.5rem)] max-w-xl max-h-[82dvh] overflow-hidden gap-4 rounded-[28px] border p-5 pt-7 duration-300 data-[state=open]:animate-in data-[state=closed]:animate-out data-[state=closed]:fade-out-0 data-[state=open]:fade-in-0",
+          "sheet-window glass-window focus:outline-none fixed inset-x-0 bottom-[max(0.75rem,env(safe-area-inset-bottom))] z-50 mx-auto grid w-[calc(100%-1.5rem)] max-w-xl max-h-[82dvh] overflow-hidden gap-4 rounded-[28px] border p-5 pt-7 duration-300 data-[state=open]:animate-in data-[state=closed]:animate-out data-[state=closed]:fade-out-0 data-[state=open]:fade-in-0",
           className,
         )}
+        tabIndex={-1}
+        onOpenAutoFocus={(event) => {
+          event.preventDefault();
+          element.current?.focus({ preventScroll: true });
+        }}
         {...props}
         style={{
           ...style,

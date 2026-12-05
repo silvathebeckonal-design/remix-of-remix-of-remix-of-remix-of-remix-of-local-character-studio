@@ -82,8 +82,9 @@ export function serializeState(s: State): string {
   });
 }
 export function migrateState(
-  saved: Omit<Partial<State>, "settings"> & {
+  saved: Omit<Partial<State>, "settings" | "preferences"> & {
     settings?: Partial<ModelConfig> & { apiKey?: string };
+    preferences?: Partial<AppPreferences>;
   },
 ): State {
   const previousConnections =

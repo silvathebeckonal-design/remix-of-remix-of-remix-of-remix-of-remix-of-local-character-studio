@@ -5,7 +5,6 @@ import { setPendingImport } from "@/lib/pending-import";
 import { setState, useStore } from "@/lib/store";
 import { Button } from "@/components/ui/button";
 import { CharacterTile } from "@/components/app/CharacterRow";
-import { Logo } from "@/components/app/Shell";
 import { PageTools } from "@/components/app/PageTools";
 import { RepositoryBrowser } from "@/components/app/RepositoryBrowser";
 
@@ -54,9 +53,7 @@ function Index() {
   return (
     <div className="reference-page mx-auto max-w-5xl px-4 pt-6 md:px-8 md:pt-8">
       <div className="reference-header mb-5 grid grid-cols-[minmax(0,1fr)_auto] items-center gap-3">
-        <h1>
-          <Logo className="text-2xl" />
-        </h1>
+        <h1 className="text-2xl font-semibold">Home</h1>
         <PageTools />
       </div>
 

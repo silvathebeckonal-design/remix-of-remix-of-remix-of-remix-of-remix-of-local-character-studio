@@ -286,7 +286,7 @@ export function RepositoryBrowser({ query }: { query: string }) {
       <Dialog open={adding} onOpenChange={setAdding}>
         <DialogContent className="max-w-md">
           <DialogTitle>Add repository</DialogTitle>
-          <DialogDescription>Paste a link to a JSON card list.</DialogDescription>
+          <DialogDescription className="sr-only">Add a JSON card list</DialogDescription>
           {!!repositories.length && (
             <div className="divide-y divide-border">
               {repositories.map((repo) => (

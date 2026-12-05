@@ -47,22 +47,22 @@ function SettingsPage() {
   const preferences = useStore((s) => s.preferences);
   const groups = [
     {
-      label: "Account settings",
+      label: "Account",
       rows: [
         ["privacy", "Data & privacy", Shield],
         ["advanced", "Advanced", Settings2],
       ],
     },
     {
-      label: "Content settings",
+      label: "Content",
       rows: [
         ["archived", "Archived chats", Archive],
         ["interests", "My interests", Heart],
       ],
     },
-    { label: "Model settings", rows: [["models", "Models", KeyRound]] },
+    { label: "Model", rows: [["models", "Models", KeyRound]] },
     {
-      label: "App settings",
+      label: "App",
       rows: [
         ["notifications", "Notifications", Bell],
         ["muted", "Muted words", EyeOff],
@@ -72,7 +72,7 @@ function SettingsPage() {
         ["language", "Language", Globe],
       ],
     },
-    { label: "Safety center", rows: [["safety", "Safety & wellness", Shield]] },
+    { label: "Safety", rows: [["safety", "Safety & wellness", Shield]] },
     { label: "Support", rows: [["about", "About", Info]] },
   ] as const;
   return (
@@ -141,7 +141,7 @@ function SettingsPage() {
                     </Link>
                   </Button>
                 ))}
-                {group.label === "App settings" && (
+                {group.label === "App" && (
                   <>
                     <div className="flex h-12 items-center gap-2 px-1">
                       <Vibrate className="size-4" />

@@ -156,15 +156,7 @@ export function ModelSettings({ chatId }: { chatId?: string }) {
     toast.success("Using global model settings");
   }
   return (
-    <section aria-labelledby="model-settings-title" className="model-settings py-3">
-      <div className="mb-4 flex items-center justify-between gap-3">
-        <h2 id="model-settings-title" className="text-base font-semibold">
-          Model settings
-        </h2>
-        <span className="text-xs text-muted-foreground">
-          {chatId ? "This chat" : "Global defaults"}
-        </span>
-      </div>
+    <section aria-label="Model settings" className="model-settings py-3">
       {chatId && (
         <div className="mb-4 flex items-center justify-between border-b border-border pb-4">
           <label htmlFor="inherit-model">Use global settings</label>

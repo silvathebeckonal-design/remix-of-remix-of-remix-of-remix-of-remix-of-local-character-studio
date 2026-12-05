@@ -7,6 +7,7 @@ import { Switch } from "@/components/ui/switch";
 import { ModelSettings } from "@/components/app/ModelSettings";
 import { Avatar } from "@/components/app/Avatar";
 import { FontSizeControl } from "@/components/app/FontSizeControl";
+import { UISizeControl } from "@/components/app/UISizeControl";
 import { ChoiceField } from "@/components/app/ChoiceField";
 import { confirmAction } from "@/components/app/ConfirmAction";
 import { Slider } from "@/components/ui/slider";
@@ -185,6 +186,7 @@ function SettingsSection() {
       {section === "accessibility" && (
         <>
           <FontSizeControl />
+          <UISizeControl />
           <PreferenceToggle name="reducedMotion" label="Reduce motion" />
         </>
       )}
@@ -221,9 +223,6 @@ function SettingsSection() {
               }}
             />
           </div>
-          <p className="mt-3 text-xs text-muted-foreground">
-            For completed replies while the app is open in the background.
-          </p>
         </>
       )}
       {section === "muted" && (
@@ -267,7 +266,6 @@ function SettingsSection() {
               </div>
             ))}
           </div>
-          <p className="mt-4 text-xs text-muted-foreground">Hidden on your screen only.</p>
         </>
       )}
       {section === "interests" && (
